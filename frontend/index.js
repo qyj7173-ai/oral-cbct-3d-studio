@@ -1,19 +1,43 @@
 // OralCBCT 3D Studio — Self-Contained QwenPaw PawApp Frontend Extension (Apache-2.0)
 (() => {
   const PLUGIN_ID = "oral-cbct-3d-studio";
-  const VENDOR_BASE = `${window.location.origin}/api/frontend_plugin/${PLUGIN_ID}/files/frontend/vendor`;
-  const THREE_CDN = `${VENDOR_BASE}/three.module.min.js`;
-  const ORBIT_CDN = `${VENDOR_BASE}/OrbitControls.js`;
-  const GLTF_CDN = `${VENDOR_BASE}/GLTFLoader.js`;
+  const VENDOR_API = `/frontend_plugin/${PLUGIN_ID}/files/frontend/vendor`;
 
   let threeCache = null;
 
+  async function fetchVendorText(filename) {
+    const hostFetch = globalThis.window?.QwenPaw?.host?.fetch;
+    const res = hostFetch
+      ? await hostFetch(`${VENDOR_API}/${filename}`)
+      : await fetch(`${window.location.origin}/api${VENDOR_API}/${filename}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status} loading vendor/${filename}`);
+    return res.text();
+  }
+
+  function toJsBlobUrl(code) {
+    return URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
+  }
+
   async function loadThree() {
     if (threeCache) return threeCache;
+    const [threeCode, bufCode, orbitCode, gltfCode] = await Promise.all([
+      fetchVendorText("three.module.min.js"),
+      fetchVendorText("BufferGeometryUtils.js"),
+      fetchVendorText("OrbitControls.js"),
+      fetchVendorText("GLTFLoader.js"),
+    ]);
+    const threeUrl = toJsBlobUrl(threeCode);
+    const bufUrl = toJsBlobUrl(bufCode.replace(/\.\/three\.module\.min\.js/g, threeUrl));
+    const orbitUrl = toJsBlobUrl(orbitCode.replace(/\.\/three\.module\.min\.js/g, threeUrl));
+    const gltfUrl = toJsBlobUrl(
+      gltfCode
+        .replace(/\.\/three\.module\.min\.js/g, threeUrl)
+        .replace(/\.\/BufferGeometryUtils\.js/g, bufUrl)
+    );
     const [THREE, { OrbitControls }, { GLTFLoader }] = await Promise.all([
-      import(THREE_CDN),
-      import(ORBIT_CDN),
-      import(GLTF_CDN),
+      import(threeUrl),
+      import(orbitUrl),
+      import(gltfUrl),
     ]);
     threeCache = { THREE, OrbitControls, GLTFLoader };
     return threeCache;
