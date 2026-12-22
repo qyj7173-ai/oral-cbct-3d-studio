@@ -1,9 +1,9 @@
 // OralCBCT 3D Studio — Self-Contained QwenPaw PawApp Frontend Extension (Apache-2.0)
 (() => {
   const PLUGIN_ID = "oral-cbct-3d-studio";
-  const THREE_CDN = "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js";
-  const ORBIT_CDN = "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/controls/OrbitControls.js";
-  const GLTF_CDN = "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js";
+  const THREE_CDN = "https://esm.sh/three@0.164.1";
+  const ORBIT_CDN = "https://esm.sh/three@0.164.1/examples/jsm/controls/OrbitControls.js";
+  const GLTF_CDN = "https://esm.sh/three@0.164.1/examples/jsm/loaders/GLTFLoader.js";
 
   let threeCache = null;
 
