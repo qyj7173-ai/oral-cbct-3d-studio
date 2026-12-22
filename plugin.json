@@ -1,0 +1,37 @@
+{
+  "id": "oral-cbct-3d-studio",
+  "name": "OralCBCT 3D Studio",
+  "version": "1.0.0",
+  "type": "general",
+  "description": "AI for Science oral CBCT 3D reconstruction, FDI dental arch topology audit & auto-correction, clinical anatomy risk assessment, and interactive 3D studio for QwenPaw.",
+  "author": "super_loong",
+  "publish": true,
+  "qwenpaw_version": {
+    "min": "2.3.1"
+  },
+  "entry": {
+    "backend": "plugin.py",
+    "frontend": "frontend/index.js"
+  },
+  "capabilities": [
+    "tools",
+    "apps"
+  ],
+  "sdk": {
+    "version": "1.2.0",
+    "capabilities": [
+      "tools",
+      "apps"
+    ]
+  },
+  "dependencies": [
+    "numpy>=1.24.0",
+    "SimpleITK>=2.3.0",
+    "scikit-image>=0.22.0",
+    "trimesh>=4.0.0"
+  ],
+  "meta": {
+    "category": "ai-for-science",
+    "license": "Apache-2.0"
+  }
+}
