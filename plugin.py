@@ -293,7 +293,7 @@ class Plugin:
                     "in LPS coordinates with jawbones, bilateral inferior alveolar canals, teeth, and pulps. "
                     "Supports scenarios: 'gap_shift_error', 'edentulous_drift', or 'normal'."
                 ),
-                parameters={
+                input_schema={
                     "type": "object",
                     "properties": {
                         "scenario": {
@@ -304,8 +304,10 @@ class Plugin:
                         "case_name": {"type": "string", "description": "Case identifier."},
                         "spacing_mm": {"type": "number", "description": "Isotropic voxel spacing in mm (default 0.8)."},
                     },
+                    "additionalProperties": False,
                 },
                 handler=tool_generate_phantom,
+                enabled=True,
             )
         )
         context.register_tool(
@@ -316,15 +318,17 @@ class Plugin:
                     "using physical LPS centroids, monotonic U-arch polar sorting, edentulous gap distance "
                     "thresholds (13.5 mm posterior / 10.5 mm anterior), pulp synchronization, and optional Dice evaluation."
                 ),
-                parameters={
+                input_schema={
                     "type": "object",
                     "properties": {
                         "pred_mask_path": {"type": "string", "description": "Path to predicted .nii.gz mask."},
                         "gt_mask_path": {"type": "string", "description": "Optional ground-truth .nii.gz path for Dice comparison."},
                         "dataset_json_path": {"type": "string", "description": "Optional custom dataset.json label mapping."},
                     },
+                    "additionalProperties": False,
                 },
                 handler=tool_audit_fdi,
+                enabled=True,
             )
         )
         context.register_tool(
@@ -334,14 +338,16 @@ class Plugin:
                     "Reconstruct a multi-structure oral CBCT segmentation mask (.nii.gz) into a smoothed, "
                     "quadric-decimated PBR 3D scene (.glb) with LPS-to-glTF alignment and per-structure volume/face metrics."
                 ),
-                parameters={
+                input_schema={
                     "type": "object",
                     "properties": {
                         "mask_path": {"type": "string", "description": "Path to .nii.gz mask (defaults to latest audited mask)."},
                         "dataset_json_path": {"type": "string", "description": "Optional custom dataset.json label mapping."},
                     },
+                    "additionalProperties": False,
                 },
                 handler=tool_reconstruct_glb,
+                enabled=True,
             )
         )
         context.register_tool(
@@ -351,15 +357,17 @@ class Plugin:
                     "Query clinical & scientific oral anatomy knowledge and risk alerts (e.g., inferior alveolar canal "
                     ">=2.0 mm safety margin, pulp chamber, molar drift) linked with the latest FDI audit report."
                 ),
-                parameters={
+                input_schema={
                     "type": "object",
                     "properties": {
                         "fdi_id": {"type": "integer", "description": "ISO 3950 / FDI structure ID (e.g., 3, 37, 38, 136)."},
                         "structure_name": {"type": "string", "description": "Anatomical structure name."},
                         "audit_json_path": {"type": "string", "description": "Optional path to FDI audit JSON."},
                     },
+                    "additionalProperties": False,
                 },
                 handler=tool_assess_anatomy_risk,
+                enabled=True,
             )
         )
         context.register_tool(
@@ -369,15 +377,17 @@ class Plugin:
                     "Run offline GPU nnUNetv2 78-class 3D segmentation on a real clinical CBCT volume (.nii.gz) "
                     "with canonical RAS alignment and FDI mapping (requires local CUDA GPU and nnUNetv2 model weights)."
                 ),
-                parameters={
+                input_schema={
                     "type": "object",
                     "properties": {
                         "cbct_path": {"type": "string", "description": "Path to input CBCT .nii.gz volume."},
                         "model_trainer_dir": {"type": "string", "description": "Local path to nnUNetv2 trained model folder."},
                     },
                     "required": ["cbct_path", "model_trainer_dir"],
+                    "additionalProperties": False,
                 },
                 handler=tool_run_nnunet,
+                enabled=True,
             )
         )
         build_paw_app().register(context)
