@@ -81,13 +81,14 @@ async def tool_generate_phantom(_call: ToolContext, arguments: dict[str, Any]) -
 
 async def tool_audit_fdi(_call: ToolContext, arguments: dict[str, Any]) -> ToolResult:
     state = _load_state()
-    pred_str = str(arguments.get("pred_mask_path") or state.get("latest_pred_mask") or "").strip()
+    explicit_pred = str(arguments.get("pred_mask_path") or "").strip()
+    pred_str = explicit_pred or str(state.get("latest_pred_mask") or "").strip()
     if not pred_str:
         return _json_result(
             {"error": "Missing pred_mask_path. Provide a .nii.gz mask path or run generate_oral_cbct_phantom first."}
         )
     pred_path = Path(pred_str)
-    gt_str = str(arguments.get("gt_mask_path") or state.get("latest_gt_mask") or "").strip()
+    gt_str = str(arguments.get("gt_mask_path") or ("" if explicit_pred else state.get("latest_gt_mask") or "")).strip()
     gt_path = Path(gt_str) if gt_str else None
     ds_str = str(arguments.get("dataset_json_path") or "").strip()
     ds_path = Path(ds_str) if ds_str else None
@@ -214,11 +215,12 @@ def build_paw_app() -> PawApp:
     async def api_audit(_context, request):
         body = request.json() or {}
         state = _load_state()
-        pred_str = str(body.get("pred_mask_path") or state.get("latest_pred_mask") or "").strip()
+        explicit_pred = str(body.get("pred_mask_path") or "").strip()
+        pred_str = explicit_pred or str(state.get("latest_pred_mask") or "").strip()
         if not pred_str or not Path(pred_str).exists():
             return HttpResponse({"detail": "No prediction mask found. Generate a phantom or pass pred_mask_path."}, status=400)
         pred_path = Path(pred_str)
-        gt_str = str(body.get("gt_mask_path") or state.get("latest_gt_mask") or "").strip()
+        gt_str = str(body.get("gt_mask_path") or ("" if explicit_pred else state.get("latest_gt_mask") or "")).strip()
         gt_path = Path(gt_str) if gt_str and Path(gt_str).exists() else None
         out_dir = _workspace_dir() / "audits"
         stem = pred_path.name[:-7] if pred_path.name.endswith(".nii.gz") else pred_path.stem

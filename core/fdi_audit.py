@@ -290,26 +290,27 @@ def audit_and_fix_fdi_topology(
 
     if gt_path is not None and gt_path.exists():
         gt_arr = sitk.GetArrayFromImage(read_sitk_safe(gt_path))
-        before_rep = compute_dice_report(gt_arr, arr, fdi_names)
-        after_rep = compute_dice_report(gt_arr, fixed_arr, fdi_names)
-        audit["dice_comparison"] = {
-            "before_mean_gt": before_rep["mean_dice_gt_classes"],
-            "after_mean_gt": after_rep["mean_dice_gt_classes"],
-            "delta_gt": round(after_rep["mean_dice_gt_classes"] - before_rep["mean_dice_gt_classes"], 4),
-            "before_mean_union": before_rep["mean_dice_union_classes"],
-            "after_mean_union": after_rep["mean_dice_union_classes"],
-            "groups_before": {k: v["mean_dice"] for k, v in before_rep["groups"].items()},
-            "groups_after": {k: v["mean_dice"] for k, v in after_rep["groups"].items()},
-            "fixed_ids_detail": [
-                {
-                    "fdi_id": fid,
-                    "name": fdi_names.get(fid, ""),
-                    "dice_before": next((x["dice"] for x in before_rep["per_class"] if x["fdi_id"] == fid), 0.0),
-                    "dice_after": next((x["dice"] for x in after_rep["per_class"] if x["fdi_id"] == fid), 0.0),
-                }
-                for fid in sorted(set(full_remap.keys()) | set(full_remap.values()))
-            ],
-        }
+        if gt_arr.shape == arr.shape:
+            before_rep = compute_dice_report(gt_arr, arr, fdi_names)
+            after_rep = compute_dice_report(gt_arr, fixed_arr, fdi_names)
+            audit["dice_comparison"] = {
+                "before_mean_gt": before_rep["mean_dice_gt_classes"],
+                "after_mean_gt": after_rep["mean_dice_gt_classes"],
+                "delta_gt": round(after_rep["mean_dice_gt_classes"] - before_rep["mean_dice_gt_classes"], 4),
+                "before_mean_union": before_rep["mean_dice_union_classes"],
+                "after_mean_union": after_rep["mean_dice_union_classes"],
+                "groups_before": {k: v["mean_dice"] for k, v in before_rep["groups"].items()},
+                "groups_after": {k: v["mean_dice"] for k, v in after_rep["groups"].items()},
+                "fixed_ids_detail": [
+                    {
+                        "fdi_id": fid,
+                        "name": fdi_names.get(fid, ""),
+                        "dice_before": next((x["dice"] for x in before_rep["per_class"] if x["fdi_id"] == fid), 0.0),
+                        "dice_after": next((x["dice"] for x in after_rep["per_class"] if x["fdi_id"] == fid), 0.0),
+                    }
+                    for fid in sorted(set(full_remap.keys()) | set(full_remap.values()))
+                ],
+            }
 
     audit_json_path.parent.mkdir(parents=True, exist_ok=True)
     with audit_json_path.open("w", encoding="utf-8") as f:
