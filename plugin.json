@@ -32,6 +32,11 @@
   ],
   "meta": {
     "category": "ai-for-science",
-    "license": "Apache-2.0"
+    "license": "Apache-2.0",
+    "pawapp": {
+      "entry_page": "/apps/oral-cbct-3d-studio",
+      "launch_scope": "page",
+      "category": "ai-for-science"
+    }
   }
 }
