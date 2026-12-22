@@ -2,7 +2,7 @@
   "id": "oral-cbct-3d-studio",
   "name": "OralCBCT 3D Studio",
   "version": "1.0.0",
-  "type": "general",
+  "type": "app",
   "description": "AI for Science oral CBCT 3D reconstruction, FDI dental arch topology audit & auto-correction, clinical anatomy risk assessment, and interactive 3D studio for QwenPaw.",
   "author": "super_loong",
   "publish": true,
