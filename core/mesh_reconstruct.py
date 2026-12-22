@@ -97,8 +97,23 @@ def make_pbr_material(name: str) -> PBRMaterial:
 
 def _process_single_structure(task: tuple) -> dict[str, Any] | None:
     cid, cname, submask, offset_zyx, m_lps, origin_xyz, flip_faces, voxel_vol_mm3, voxel_count = task
+    low = cname.lower()
+    is_fine = any(k in low for k in ("pulp", "canal", "nerve"))
+    if is_fine:
+        step = 1
+        smooth_iters = 8
+    elif submask.size > 12_000_000:
+        step = 3
+        smooth_iters = 4
+    elif submask.size > 150_000:
+        step = 2
+        smooth_iters = 5
+    else:
+        step = 1
+        smooth_iters = 8
+
     try:
-        verts_local, faces, _, _ = marching_cubes(submask, level=0.5, step_size=1)
+        verts_local, faces, _, _ = marching_cubes(submask, level=0.5, step_size=step)
     except (ValueError, RuntimeError):
         return None
     if len(verts_local) == 0 or len(faces) == 0:
@@ -114,7 +129,7 @@ def _process_single_structure(task: tuple) -> dict[str, Any] | None:
     mesh = trimesh.Trimesh(vertices=verts_gltf, faces=faces, process=True)
     faces_before = int(len(mesh.faces))
 
-    trimesh.smoothing.filter_taubin(mesh, lamb=0.5, nu=-0.53, iterations=8)
+    trimesh.smoothing.filter_taubin(mesh, lamb=0.5, nu=-0.53, iterations=smooth_iters)
 
     target_faces = get_target_faces(cname)
     decimated = False
